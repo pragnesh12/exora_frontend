@@ -3,7 +3,7 @@
 import { Play } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import type { ResolvedReel } from "@/lib/assets";
+import type { ResolvedReel } from "@/lib/site-types";
 import { useReducedMotionPref } from "@/lib/use-media";
 import { cn } from "@/lib/utils";
 
@@ -25,13 +25,14 @@ export function ReelCard({
   const [showing, setShowing] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const playing = !reduced && active && (centred || hovered);
+  const isRemotePoster = Boolean(reel.poster && /^https?:\/\//i.test(reel.poster));
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
     if (playing) video.play().catch(() => {});
     else video.pause();
-  }, [playing]);
+  }, [playing, reel.src]);
 
   return (
     <button
@@ -52,12 +53,13 @@ export function ReelCard({
           src={reel.poster ?? `/scenes/${reel.scene}.svg`}
           alt=""
           fill
-          unoptimized={!reel.poster}
+          unoptimized={!reel.poster || isRemotePoster}
           sizes="(min-width: 1024px) 22rem, 72vw"
           className="object-cover transition-transform duration-[1.6s] ease-luxe group-hover:scale-105"
         />
         {reel.src && (
           <video
+            key={reel.src}
             ref={videoRef}
             src={reel.src}
             muted

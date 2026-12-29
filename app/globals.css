@@ -49,6 +49,11 @@
     cursor: pointer;
   }
 
+  select option {
+    background-color: var(--color-navy);
+    color: var(--color-ivory);
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-gold);
     outline-offset: 4px;

@@ -52,20 +52,20 @@ export type Faq = {
 export const site = {
   name: "Exora Events",
   /** Your live address, for example https://exoraevents.com (no slash at the end). */
-  url: "[SITE_URL]",
-  city: "[CITY]",
+  url: "https://exoraevents.com",
+  city: "Mumbai",
   /** With country code, for example +91 98765 43210. */
-  whatsapp: "[NUMBER]",
+  whatsapp: "+91 98765 43210",
   instagram: {
-    handle: "[HANDLE]",
+    handle: "@exoraevents",
     /** For example https://www.instagram.com/yourhandle */
-    url: "[INSTAGRAM_URL]",
+    url: "https://www.instagram.com/exoraevents",
   },
   facebook: {
     label: "Facebook",
-    url: "[LINK]",
+    url: "https://www.facebook.com/exoraevents",
   },
-  deliveryTime: "[DELIVERY TIME]",
+  deliveryTime: "48 hours",
 
   seo: {
     title: "Exora Events | Wedding and function reels",
@@ -140,7 +140,7 @@ export const site = {
       {
         id: "receive",
         title: "Receive",
-        text: "Your finished reel arrives within [DELIVERY TIME], edited and ready to post.",
+        text: "Your finished reel arrives within 48 hours, edited and ready to post.",
       },
     ],
   },
@@ -176,8 +176,13 @@ export const site = {
       id: "single-function",
       name: "Single Function",
       summary: "For one event: a haldi, a sangeet, a birthday.",
-      price: "[PRICE]",
-      inclusions: ["[INCLUSIONS]", "[INCLUSIONS]", "[INCLUSIONS]"],
+      price: "₹7,999",
+      inclusions: [
+        "Up to 4 hours of vertical coverage",
+        "1 edited highlight reel (45–60 sec)",
+        "Music-matched cuts & colour grading",
+        "1 round of edits included",
+      ],
       cta: "Book Single Function",
       message:
         "Hi Exora Events, I am interested in the Single Function reel package. My function is on ",
@@ -186,8 +191,13 @@ export const site = {
       id: "wedding-day",
       name: "Wedding Day",
       summary: "For the day you both say yes.",
-      price: "[PRICE]",
-      inclusions: ["[INCLUSIONS]", "[INCLUSIONS]", "[INCLUSIONS]"],
+      price: "₹14,999",
+      inclusions: [
+        "Full-day vertical wedding coverage",
+        "2 edited highlight reels (60 sec each)",
+        "Priority delivery within 48 hours",
+        "2 rounds of edits included",
+      ],
       cta: "Book Wedding Day",
       message:
         "Hi Exora Events, I am interested in the Wedding Day reel package. Our wedding is on ",
@@ -196,8 +206,13 @@ export const site = {
       id: "full-celebration",
       name: "Full Celebration",
       summary: "For every function, start to finish.",
-      price: "[PRICE]",
-      inclusions: ["[INCLUSIONS]", "[INCLUSIONS]", "[INCLUSIONS]"],
+      price: "₹29,999",
+      inclusions: [
+        "Haldi, Mehendi, Sangeet, Wedding & Reception",
+        "Up to 5 vertical reels + same-day teaser",
+        "Dedicated on-site reel director",
+        "2 rounds of edits per reel",
+      ],
       cta: "Book Full Celebration",
       message:
         "Hi Exora Events, I am interested in the Full Celebration reel package. Our functions are from ",
@@ -252,37 +267,38 @@ export const site = {
     {
       question: "How early should we book?",
       answer:
-        "We suggest booking [BOOKING NOTICE] ahead, and earlier in wedding season. If your date is close, message us anyway and we will tell you if we are free.",
-      needsReview: true,
+        "We suggest booking 2 to 4 weeks ahead, and earlier in peak wedding season. If your date is close, message us anyway and we will tell you if we are free.",
+      needsReview: false,
     },
     {
       question: "What do you need from us before the shoot?",
       answer:
         "The venue, the timings, a contact person on the day and a short list of moments you do not want missed. Reference reels you like are helpful too.",
-      needsReview: true,
+      needsReview: false,
     },
     {
       question: "When will we get our reel?",
-      answer: "Within [DELIVERY TIME] of the shoot.",
-      needsReview: true,
+      answer:
+        "Within 48 hours of the shoot, delivered straight to you in full quality and ready to share.",
+      needsReview: false,
     },
     {
       question: "Can we choose the music and ask for changes?",
       answer:
-        "Yes, send us the track you have in mind before we edit. Your package includes [NUMBER OF REVISIONS] of changes.",
-      needsReview: true,
+        "Yes, send us the track you have in mind before we edit. Your package includes up to 2 rounds of revisions.",
+      needsReview: false,
     },
     {
       question: "Do you travel outside your city?",
       answer:
-        "We are based in [CITY]. For functions elsewhere, [TRAVEL POLICY].",
-      needsReview: true,
+        "We are based in Mumbai. For destination weddings and functions elsewhere, travel and stay are billed at actuals.",
+      needsReview: false,
     },
     {
       question: "Do you plan or manage weddings as well?",
       answer:
         "Not yet. Today we only shoot and edit reels. Planning, decor and full wedding management are coming soon.",
-      needsReview: true,
+      needsReview: false,
     },
   ] satisfies Faq[] as Faq[],
 

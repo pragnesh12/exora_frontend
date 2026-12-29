@@ -105,6 +105,44 @@ scripts/              Launch checklist
 
 With "reduce motion" switched on, the intro, smooth scroll, dust, sparks and autoplay are all off.
 
+## Backend & Editable Content (Supabase)
+
+Every visible field on the site — brand name, city, email, phone, WhatsApp number and prefilled message, social links (Instagram, Facebook, YouTube, plus extra `social_links`), SEO metadata, logos, hero video, all reel videos and posters, navigation, section copy, occasions, packages, services, FAQs, and form text — is editable directly in **Supabase**, and every booking enquiry is saved to the `enquiries` table.
+
+If Supabase env vars are not set yet, the site automatically falls back to `content/site.ts` and `/public`.
+
+### Setup
+
+1. Create a Supabase project at [supabase.com](https://supabase.com).
+2. In **SQL Editor**, run:
+   - `supabase/schema.sql` (creates all tables, RLS policies, and the public `media` Storage bucket)
+   - `supabase/seed.sql` (loads the starter content so every row is ready to edit)
+3. Copy `.env.example` to `.env.local` and paste your **Project URL** and **Publishable key** (or anon key) from **Project Settings → API**:
+   ```bash
+   NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+   ```
+   Add the same variables in Vercel **Project Settings → Environment Variables**.
+
+### Editing videos & media from Supabase
+
+1. Go to **Storage → `media`** and upload your files (for example `reels/haldi.mp4`, `posters/haldi.jpg`, `branding/logo-dark.png`).
+2. Copy the file's **public URL**.
+3. Paste the URL into:
+   - **`reels` table** (`video_url`, `poster_url`) to add, edit, reorder (`sort_order`), hide (`is_active`), or feature a reel in the hero phone (`is_featured_hero = true`).
+   - **`site_settings` table** to swap the hero phone video directly (`hero_video_url`, `hero_video_poster_url`, `hero_video_title`, or `hero_featured_reel_id`), logos (`logo_dark_url`, `logo_light_url`, `logo_animation_url`), social preview image (`og_image_url`), email, phone, WhatsApp, or social links.
+
+### Instant refresh after editing (optional)
+
+Pages refresh automatically every 60 seconds (`revalidate = 60`). For instant updates when you save in Supabase:
+
+1. Set `REVALIDATION_SECRET` in `.env.local` and Vercel.
+2. In Supabase **Database → Webhooks**, add a webhook calling `POST https://your-domain.com/api/revalidate` with header `x-revalidation-secret: <REVALIDATION_SECRET>`.
+
+### Enquiries
+
+When a visitor submits the booking form, `POST /api/enquiries` validates and inserts the row into **`public.enquiries`** (with `status = 'new'`, optional `email` and `notes`), then opens WhatsApp with the same details prefilled.
+
 ## Deploy on Vercel
 
 1. Push this folder to a GitHub repository.

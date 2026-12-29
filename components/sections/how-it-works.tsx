@@ -4,11 +4,18 @@ import { useEffect, useRef, useState } from "react";
 import { Spark } from "@/components/brand/spark";
 import { Heading } from "@/components/motion/heading";
 import { StepArt, type StepId } from "@/components/sections/step-art";
-import { site } from "@/content/site";
 import { useGsap } from "@/lib/gsap";
+import type { SiteData } from "@/lib/site-types";
 import { cn } from "@/lib/utils";
 
-const { steps, heading } = site.how;
+const VALID_STEP_IDS = new Set<StepId>(["book", "plan", "shoot", "receive"]);
+const STEP_FALLBACK_IDS: StepId[] = ["book", "plan", "shoot", "receive"];
+
+function resolveStepId(id: string, index: number): StepId {
+  return VALID_STEP_IDS.has(id as StepId)
+    ? (id as StepId)
+    : STEP_FALLBACK_IDS[index % STEP_FALLBACK_IDS.length];
+}
 
 const drawLine: Parameters<typeof useGsap>[1] = (gsap, root) => {
   const list = root.querySelector<HTMLElement>("[data-steps]");
@@ -28,7 +35,13 @@ const drawLine: Parameters<typeof useGsap>[1] = (gsap, root) => {
   );
 };
 
-export function HowItWorks() {
+export function HowItWorks({
+  how,
+  deliveryTime,
+}: {
+  how: SiteData["how"];
+  deliveryTime: string;
+}) {
   const ref = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
   useGsap(ref, drawLine);
@@ -49,7 +62,7 @@ export function HowItWorks() {
     );
     items.forEach((item) => observer.observe(item));
     return () => observer.disconnect();
-  }, []);
+  }, [how.steps.length]);
 
   return (
     <section ref={ref} id="how-it-works" className="on-ivory section-y bg-ivory text-navy">
@@ -57,10 +70,10 @@ export function HowItWorks() {
         <div className="hidden lg:block">
           <div className="sticky top-28 mx-auto w-full max-w-[min(24rem,52vh)]">
             <div className="relative aspect-[300/420]">
-              {steps.map((step, index) => (
+              {how.steps.map((step, index) => (
                 <StepArt
-                  key={step.id}
-                  id={step.id as StepId}
+                  key={`${step.id}-${index}`}
+                  id={resolveStepId(step.id, index)}
                   className={cn(
                     "absolute inset-0 transition-opacity duration-700 ease-luxe",
                     index === active ? "opacity-100" : "opacity-0",
@@ -72,7 +85,7 @@ export function HowItWorks() {
         </div>
 
         <div>
-          <Heading text={heading} tone="ivory" className="max-w-[12ch]" />
+          <Heading text={how.heading} tone="ivory" className="max-w-[12ch]" />
 
           <div data-steps className="relative mt-12 pl-10 md:mt-20 md:pl-16">
             <span aria-hidden="true" className="absolute inset-y-0 left-2.5 w-px bg-gold-deep/25" />
@@ -86,9 +99,9 @@ export function HowItWorks() {
             </span>
 
             <ol className="space-y-14 lg:space-y-0">
-              {steps.map((step, index) => (
+              {how.steps.map((step, index) => (
                 <li
-                  key={step.id}
+                  key={`${step.id}-${index}`}
                   data-step={index}
                   className="flex items-center gap-5 lg:min-h-[46vh]"
                 >
@@ -102,10 +115,10 @@ export function HowItWorks() {
                       {step.title}
                     </h3>
                     <p className="mt-3 max-w-[42ch] text-lg text-navy/85">
-                      {step.text.replace("[DELIVERY TIME]", site.deliveryTime)}
+                      {step.text.replaceAll("[DELIVERY TIME]", deliveryTime)}
                     </p>
                   </div>
-                  <StepArt id={step.id as StepId} className="w-24 shrink-0 sm:w-36 lg:hidden" />
+                  <StepArt id={resolveStepId(step.id, index)} className="w-24 shrink-0 sm:w-36 lg:hidden" />
                 </li>
               ))}
             </ol>

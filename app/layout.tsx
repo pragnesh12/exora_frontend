@@ -1,30 +1,42 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { site } from "@/content/site";
 import { inter, lora } from "@/lib/fonts";
 import { introScript } from "@/lib/intro-script";
 import { siteUrl } from "@/lib/links";
+import { getSiteData } from "@/lib/site-data";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl()),
-  title: site.seo.title,
-  description: site.seo.description,
-  alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    locale: "en_IN",
-    siteName: site.name,
-    title: site.seo.title,
-    description: site.seo.description,
-    url: "/",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: site.seo.title,
-    description: site.seo.description,
-  },
-};
+export const revalidate = 60;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const data = await getSiteData();
+  const baseUrl = siteUrl(data.url);
+  const ogImages = data.ogImageUrl
+    ? [{ url: data.ogImageUrl, alt: data.seo.ogAlt }]
+    : undefined;
+
+  return {
+    metadataBase: new URL(baseUrl),
+    title: data.seo.title,
+    description: data.seo.description,
+    alternates: { canonical: "/" },
+    openGraph: {
+      type: "website",
+      locale: "en_IN",
+      siteName: data.name,
+      title: data.seo.title,
+      description: data.seo.description,
+      url: "/",
+      ...(ogImages ? { images: ogImages } : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: data.seo.title,
+      description: data.seo.description,
+      ...(data.ogImageUrl ? { images: [data.ogImageUrl] } : {}),
+    },
+  };
+}
 
 export const viewport: Viewport = { themeColor: "#111A33" };
 

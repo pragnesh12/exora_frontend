@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { SPARK_PATH } from "@/components/brand/spark";
 
-/** The animation itself is CSS (see globals.css). This only adds skipping. */
+/**
+ * Intro splash drawing the exact Exora Events brand emblem (two interlocking
+ * rings: gold left + ivory right, with the 4-point gold star centered above).
+ * Animation is CSS-only (see globals.css); this only handles skipping.
+ */
 export function Intro() {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -18,28 +21,82 @@ export function Intro() {
 
   return (
     <div ref={ref} className="intro">
-      <svg viewBox="0 0 300 200" className="intro-rings" fill="none" aria-hidden="true">
-        <g stroke="var(--color-gold)" strokeWidth="7" strokeLinecap="round">
-          <circle className="intro-ring" pathLength="1" cx="112" cy="112" r="62" transform="rotate(-150 112 112)" />
-          <circle className="intro-ring intro-ring-b" pathLength="1" cx="188" cy="112" r="62" transform="rotate(30 188 112)" />
-        </g>
+      <svg viewBox="40 42 180 166" className="intro-rings" fill="none" aria-hidden="true">
+        <defs>
+          <mask id="intro-mask-top" maskUnits="userSpaceOnUse" x="40" y="42" width="180" height="166">
+            <rect x="40" y="42" width="180" height="166" fill="#fff" />
+            <path
+              d="M122 100.9 A52 52 0 0 1 139.8 114.6"
+              stroke="#000"
+              strokeWidth="22"
+              strokeLinecap="round"
+            />
+          </mask>
+          <mask id="intro-mask-bot" maskUnits="userSpaceOnUse" x="40" y="42" width="180" height="166">
+            <rect x="40" y="42" width="180" height="166" fill="#fff" />
+            <path
+              d="M138 195.1 A52 52 0 0 1 120.2 181.4"
+              stroke="#000"
+              strokeWidth="22"
+              strokeLinecap="round"
+            />
+          </mask>
+        </defs>
+
+        {/* Left ring (gold) */}
+        <circle
+          className="intro-ring"
+          pathLength="1"
+          cx="100"
+          cy="148"
+          r="52"
+          stroke="var(--color-gold)"
+          strokeWidth="12"
+          strokeLinecap="round"
+          transform="rotate(-150 100 148)"
+          mask="url(#intro-mask-bot)"
+        />
+        {/* Right ring (ivory) */}
+        <circle
+          className="intro-ring intro-ring-b"
+          pathLength="1"
+          cx="160"
+          cy="148"
+          r="52"
+          stroke="var(--color-ivory)"
+          strokeWidth="12"
+          strokeLinecap="round"
+          transform="rotate(30 160 148)"
+          mask="url(#intro-mask-top)"
+        />
+
+        {/* Interlock highlight at upper crossing */}
         <g className="intro-lock">
-          <path d="M136.5 169A62 62 0 0 0 161.6 149.2" stroke="var(--color-navy)" strokeWidth="17" />
-          <path d="M132.4 170.6A62 62 0 0 0 164.7 145" stroke="var(--color-gold)" strokeWidth="7" />
+          <path
+            d="M122 100.9 A52 52 0 0 1 139.8 114.6"
+            stroke="var(--color-gold)"
+            strokeWidth="12"
+            strokeLinecap="round"
+          />
         </g>
-        <g transform="translate(150 63)">
+
+        {/* 4-point gold star centered above the upper crossing */}
+        <g transform="translate(130 70)">
           {Array.from({ length: 8 }, (_, index) => (
             <path
               key={index}
               className="intro-ray"
               style={{ "--angle": `${index * 45 + 22.5}deg` } as React.CSSProperties}
-              d="M0 0V-14"
+              d="M0 0V-11"
               stroke="var(--color-gold)"
               strokeWidth="2"
             />
           ))}
           <g className="intro-spark">
-            <path d={SPARK_PATH} transform="translate(-20 -20) scale(1.67)" fill="var(--color-ivory)" />
+            <path
+              d="M0 -26 Q2.8 -5.4 15 0 Q2.8 5.4 0 26 Q-2.8 5.4 -15 0 Q-2.8 -5.4 0 -26 Z"
+              fill="var(--color-gold)"
+            />
           </g>
         </g>
       </svg>

@@ -16,39 +16,49 @@ import { ReelShowcase } from "@/components/sections/reel-showcase";
 import { Vision } from "@/components/sections/vision";
 import { WhatsAppFloat } from "@/components/sections/whatsapp-float";
 import { WhyExora } from "@/components/sections/why-exora";
-import { site } from "@/content/site";
-import { getAssets } from "@/lib/assets";
-import { siteUrl } from "@/lib/links";
+import { externalLink, siteUrl } from "@/lib/links";
+import { getSiteData } from "@/lib/site-data";
+import { isPlaceholder } from "@/lib/utils";
 
-const structuredData = {
-  "@context": "https://schema.org",
-  "@type": "LocalBusiness",
-  name: site.name,
-  description: site.seo.description,
-  url: siteUrl(),
-  image: `${siteUrl()}/opengraph-image.png`,
-  telephone: site.whatsapp,
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: site.city,
-    addressCountry: "IN",
-  },
-  areaServed: site.city,
-  sameAs: [site.instagram.url, site.facebook.url],
-  makesOffer: site.services
-    .filter((service) => service.status === "available")
-    .map((service) => ({
-      "@type": "Offer",
-      itemOffered: {
-        "@type": "Service",
-        name: service.name,
-        description: service.description,
-      },
-    })),
-};
+export const revalidate = 60;
 
-export default function Page() {
-  const { logoForDark, logoAnimation, reels } = getAssets();
+export default async function Page() {
+  const data = await getSiteData();
+  const baseUrl = siteUrl(data.url);
+  const sameAs = [
+    externalLink(data.instagram.url),
+    externalLink(data.facebook.url),
+    externalLink(data.youtube.url),
+    ...data.socialLinks.map((item) => externalLink(item.url)),
+  ].filter((url): url is string => Boolean(url));
+
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    name: data.name,
+    description: data.seo.description,
+    url: baseUrl,
+    image: data.ogImageUrl ?? `${baseUrl}/opengraph-image.png`,
+    telephone: isPlaceholder(data.phone || data.whatsapp) ? undefined : (data.phone || data.whatsapp),
+    email: !data.email || isPlaceholder(data.email) ? undefined : data.email,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: data.city,
+      addressCountry: "IN",
+    },
+    areaServed: data.city,
+    sameAs,
+    makesOffer: data.services
+      .filter((service) => service.status === "available")
+      .map((service) => ({
+        "@type": "Offer",
+        itemOffered: {
+          "@type": "Service",
+          name: service.name,
+          description: service.description,
+        },
+      })),
+  };
 
   return (
     <MotionProvider>
@@ -61,35 +71,78 @@ export default function Page() {
       <Intro />
       <SmoothScroll />
       <CursorTrail />
-      <Navbar logo={logoForDark} />
+      <Navbar
+        logo={data.logoForDark}
+        name={data.name}
+        nav={data.nav}
+        navCta={data.navCta}
+        whatsapp={data.whatsapp}
+        whatsappMessage={data.whatsappMessage}
+      />
       <main id="main" tabIndex={-1} className="outline-none">
-        <Hero reels={reels} logoAnimation={logoAnimation} />
+        <Hero
+          hero={data.hero}
+          reels={data.reels}
+          heroMedia={data.heroMedia}
+          whatsapp={data.whatsapp}
+          whatsappMessage={data.whatsappMessage}
+        />
         {/* Each boundary lets React wake these sections up one at a time. */}
         <Suspense>
-          <OccasionMarquee />
-          <ReelShowcase reels={reels} />
+          <OccasionMarquee occasions={data.occasions} />
+          <ReelShowcase reels={data.reels} section={data.reelsSection} />
         </Suspense>
         <Suspense>
           <RingTransition to="ivory" />
-          <HowItWorks />
-          <WhyExora />
+          <HowItWorks how={data.how} deliveryTime={data.deliveryTime} />
+          <WhyExora why={data.why} deliveryTime={data.deliveryTime} />
         </Suspense>
         <Suspense>
           <RingTransition to="navy" />
-          <Packages />
-          <Vision />
+          <Packages
+            section={data.packagesSection}
+            packages={data.packages}
+            whatsapp={data.whatsapp}
+          />
+          <Vision vision={data.vision} services={data.services} />
         </Suspense>
         <Suspense>
           <RingTransition to="ivory" />
-          <Faq />
+          <Faq
+            section={data.faqSection}
+            faqs={data.faqs}
+            deliveryTime={data.deliveryTime}
+            city={data.city}
+            whatsapp={data.whatsapp}
+            whatsappMessage={data.whatsappMessage}
+          />
         </Suspense>
         <Suspense>
           <RingTransition to="navy" />
-          <FinalCta />
+          <FinalCta
+            brandName={data.name}
+            form={data.form}
+            occasions={data.occasions}
+            city={data.city}
+            whatsapp={data.whatsapp}
+          />
         </Suspense>
-        <WhatsAppFloat />
+        <WhatsAppFloat whatsapp={data.whatsapp} whatsappMessage={data.whatsappMessage} />
       </main>
-      <Footer logo={logoForDark} />
+      <Footer
+        logo={data.logoForDark}
+        name={data.name}
+        line={data.footer.line}
+        city={data.city}
+        email={data.email}
+        phone={data.phone}
+        whatsapp={data.whatsapp}
+        whatsappMessage={data.whatsappMessage}
+        instagram={data.instagram}
+        facebook={data.facebook}
+        youtube={data.youtube}
+        socialLinks={data.socialLinks}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

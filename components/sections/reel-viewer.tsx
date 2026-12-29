@@ -5,17 +5,17 @@ import { AnimatePresence, m } from "motion/react";
 import Image from "next/image";
 import { Dialog } from "radix-ui";
 import { useEffect, useRef, useState } from "react";
-import { site } from "@/content/site";
-import type { ResolvedReel } from "@/lib/assets";
+import type { ResolvedReel } from "@/lib/site-types";
 
 const control =
   "grid size-12 place-items-center rounded-full border border-ivory/35 bg-navy/70 text-ivory transition-colors hover:border-gold hover:text-gold";
 const ease = [0.22, 1, 0.36, 1] as const;
 
-function Screen({ reel }: { reel: ResolvedReel }) {
+function Screen({ reel, placeholderNote }: { reel: ResolvedReel; placeholderNote: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const isRemotePoster = Boolean(reel.poster && /^https?:\/\//i.test(reel.poster));
 
   useEffect(() => {
     const video = videoRef.current;
@@ -27,7 +27,7 @@ function Screen({ reel }: { reel: ResolvedReel }) {
       setMuted(true);
       video.play().catch(() => {});
     });
-  }, []);
+  }, [reel.src]);
 
   function toggleSound() {
     const video = videoRef.current;
@@ -49,12 +49,13 @@ function Screen({ reel }: { reel: ResolvedReel }) {
         src={reel.poster ?? `/scenes/${reel.scene}.svg`}
         alt=""
         fill
-        unoptimized={!reel.poster}
+        unoptimized={!reel.poster || isRemotePoster}
         sizes="100vw"
         className="object-cover"
       />
       {reel.src && (
         <video
+          key={reel.src}
           ref={videoRef}
           src={reel.src}
           loop
@@ -70,7 +71,7 @@ function Screen({ reel }: { reel: ResolvedReel }) {
       <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-4">
         <div>
           <p className="font-serif text-2xl">{reel.title}</p>
-          {!reel.src && <p className="text-ivory/85">{site.reelsSection.placeholderNote}</p>}
+          {!reel.src && <p className="text-ivory/85">{placeholderNote}</p>}
         </div>
         {reel.src && (
           <div className="flex gap-2">
@@ -90,12 +91,14 @@ function Screen({ reel }: { reel: ResolvedReel }) {
 export default function ReelViewer({
   reels,
   index,
+  placeholderNote,
   onChange,
   onClose,
   onClosed,
 }: {
   reels: ResolvedReel[];
   index: number | null;
+  placeholderNote: string;
   onChange: (index: number) => void;
   onClose: () => void;
   /** Runs after the closing animation, to hand keyboard focus back. */
@@ -103,7 +106,9 @@ export default function ReelViewer({
 }) {
   const reel = index === null ? null : reels[index];
   const step = (by: number) => {
-    if (index !== null) onChange((index + by + reels.length) % reels.length);
+    if (index !== null && reels.length > 0) {
+      onChange((index + by + reels.length) % reels.length);
+    }
   };
 
   return (
@@ -153,27 +158,31 @@ export default function ReelViewer({
                     else if (info.offset.x > 70) step(-1);
                   }}
                 >
-                  <Screen reel={reel} />
+                  <Screen reel={reel} placeholderNote={placeholderNote} />
                 </m.div>
                 <Dialog.Close className={`${control} absolute top-4 right-4 md:top-6 md:right-6`} aria-label="Close">
                   <X aria-hidden="true" className="size-5" />
                 </Dialog.Close>
-                <button
-                  type="button"
-                  className={`${control} absolute top-1/2 left-3 -translate-y-1/2 md:left-[calc(50%-24rem)]`}
-                  onClick={() => step(-1)}
-                  aria-label="Previous reel"
-                >
-                  <ChevronLeft aria-hidden="true" className="size-5" />
-                </button>
-                <button
-                  type="button"
-                  className={`${control} absolute top-1/2 right-3 -translate-y-1/2 md:right-[calc(50%-24rem)]`}
-                  onClick={() => step(1)}
-                  aria-label="Next reel"
-                >
-                  <ChevronRight aria-hidden="true" className="size-5" />
-                </button>
+                {reels.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      className={`${control} absolute top-1/2 left-3 -translate-y-1/2 md:left-[calc(50%-24rem)]`}
+                      onClick={() => step(-1)}
+                      aria-label="Previous reel"
+                    >
+                      <ChevronLeft aria-hidden="true" className="size-5" />
+                    </button>
+                    <button
+                      type="button"
+                      className={`${control} absolute top-1/2 right-3 -translate-y-1/2 md:right-[calc(50%-24rem)]`}
+                      onClick={() => step(1)}
+                      aria-label="Next reel"
+                    >
+                      <ChevronRight aria-hidden="true" className="size-5" />
+                    </button>
+                  </>
+                )}
               </m.div>
             </Dialog.Content>
           </Dialog.Portal>

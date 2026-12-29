@@ -3,14 +3,14 @@
 import { m } from "motion/react";
 import { useState, type BaseSyntheticEvent } from "react";
 import { useForm, type Resolver } from "react-hook-form";
-import { RingChain } from "@/components/brand/rings";
+import { BrandMark } from "@/components/brand/rings";
 import { WhatsAppIcon } from "@/components/brand/social-icons";
 import { Magnetic } from "@/components/motion/magnetic";
 import { Button } from "@/components/ui/button";
-import { Field, Input, Select } from "@/components/ui/field";
-import { site } from "@/content/site";
+import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { enquiryMessage, today, type Enquiry } from "@/lib/enquiry";
 import { whatsappLink } from "@/lib/links";
+import type { SiteData } from "@/lib/site-types";
 import { isPlaceholder } from "@/lib/utils";
 
 const loadSchema = () => import("@/lib/enquiry-schema");
@@ -36,8 +36,21 @@ async function goldBurst(origin: { x: number; y: number }) {
   });
 }
 
-export function EnquiryForm() {
+export function EnquiryForm({
+  brandName,
+  form,
+  occasions,
+  defaultCity,
+  whatsapp,
+}: {
+  brandName: string;
+  form: SiteData["form"];
+  occasions: string[];
+  defaultCity: string;
+  whatsapp: string;
+}) {
   const [link, setLink] = useState<string | null>(null);
+  const [savedToDb, setSavedToDb] = useState<boolean | null>(null);
   const {
     register,
     handleSubmit,
@@ -47,9 +60,11 @@ export function EnquiryForm() {
     defaultValues: {
       name: "",
       phone: "",
+      email: "",
       occasion: "",
       date: "",
-      city: isPlaceholder(site.city) ? "" : site.city,
+      city: isPlaceholder(defaultCity) ? "" : defaultCity,
+      notes: "",
     },
   });
 
@@ -62,9 +77,23 @@ export function EnquiryForm() {
     } as const;
   }
 
-  function onSubmit(enquiry: Enquiry, event?: BaseSyntheticEvent) {
-    const url = whatsappLink(enquiryMessage(enquiry));
+  async function onSubmit(enquiry: Enquiry, event?: BaseSyntheticEvent) {
+    const url = whatsappLink(enquiryMessage(enquiry, brandName), whatsapp);
     const box = (event?.target as HTMLElement | undefined)?.getBoundingClientRect();
+
+    // Save the enquiry to Supabase first (never blocks WhatsApp if offline/unconfigured).
+    try {
+      const response = await fetch("/api/enquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(enquiry),
+      });
+      const result = (await response.json().catch(() => null)) as { saved?: boolean } | null;
+      setSavedToDb(Boolean(response.ok && result?.saved));
+    } catch {
+      setSavedToDb(false);
+    }
+
     setLink(url);
     goldBurst({
       x: box ? (box.left + box.width / 2) / window.innerWidth : 0.5,
@@ -81,7 +110,7 @@ export function EnquiryForm() {
 
   return (
     <div
-      className="grid min-h-[28rem] items-center rounded-3xl border border-gold/45 bg-navy-raised/60 p-6 sm:p-9"
+      className="grid min-h-[28rem] items-center rounded-3xl border border-gold/40 bg-navy-raised/70 p-6 shadow-[0_32px_90px_-36px_rgb(0_0_0/0.75)] backdrop-blur-sm sm:p-9"
       onFocus={() => {
         void loadSchema();
         void loadConfetti();
@@ -94,20 +123,30 @@ export function EnquiryForm() {
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="py-6 text-center"
         >
-          <RingChain className="mx-auto h-14 text-gold" />
+          <BrandMark idPrefix="enquiry-success-mark" className="mx-auto h-16 w-auto" />
           <h3 tabIndex={-1} ref={(node) => node?.focus({ preventScroll: true })} className="mt-6 text-3xl outline-none">
-            {site.form.successTitle}
+            {form.successTitle}
           </h3>
-          <p className="mx-auto mt-3 max-w-[40ch] text-ivory/85">{site.form.successText}</p>
+          <p className="mx-auto mt-3 max-w-[40ch] text-ivory/85">{form.successText}</p>
+          {savedToDb && (
+            <p className="mt-3 text-sm text-gold">We have saved your enquiry too.</p>
+          )}
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Button asChild>
               <a href={link} target="_blank" rel="noopener noreferrer">
                 <WhatsAppIcon />
-                {site.form.successCta}
+                {form.successCta}
               </a>
             </Button>
-            <Button type="button" variant="outline" onClick={() => setLink(null)}>
-              {site.form.again}
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setLink(null);
+                setSavedToDb(null);
+              }}
+            >
+              {form.again}
             </Button>
           </div>
         </m.div>
@@ -119,10 +158,13 @@ export function EnquiryForm() {
           <Field id="phone" label="Phone number" error={errors.phone?.message}>
             <Input type="tel" inputMode="tel" autoComplete="tel" {...field("phone")} />
           </Field>
+          <Field id="email" label="Email (optional)" error={errors.email?.message} className="sm:col-span-2">
+            <Input type="email" inputMode="email" autoComplete="email" {...field("email")} />
+          </Field>
           <Field id="occasion" label="Function" error={errors.occasion?.message}>
             <Select {...field("occasion")}>
               <option value="">Choose one</option>
-              {site.occasions.map((name) => (
+              {occasions.map((name) => (
                 <option key={name}>{name}</option>
               ))}
               <option>More than one function</option>
@@ -142,10 +184,13 @@ export function EnquiryForm() {
           <Field id="city" label="City" error={errors.city?.message} className="sm:col-span-2">
             <Input autoComplete="address-level2" {...field("city")} />
           </Field>
+          <Field id="notes" label="Anything else to know? (optional)" error={errors.notes?.message} className="sm:col-span-2">
+            <Textarea rows={3} placeholder="Venue, song ideas, or number of events..." {...field("notes")} />
+          </Field>
           <Magnetic className="mt-2 sm:col-span-2">
             <Button type="submit" disabled={isSubmitting} className="w-full min-h-14">
               <WhatsAppIcon />
-              {site.form.submit}
+              {isSubmitting ? "Saving enquiry..." : form.submit}
             </Button>
           </Magnetic>
         </form>

@@ -6,7 +6,13 @@ import { WhatsAppIcon } from "@/components/brand/social-icons";
 import { whatsappLink } from "@/lib/links";
 
 /** Appears after the hero and steps aside for the enquiry form. */
-export function WhatsAppFloat() {
+export function WhatsAppFloat({
+  whatsapp,
+  whatsappMessage,
+}: {
+  whatsapp: string;
+  whatsappMessage: string;
+}) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -29,7 +35,7 @@ export function WhatsAppFloat() {
     <AnimatePresence>
       {visible && (
         <m.a
-          href={whatsappLink()}
+          href={whatsappLink(whatsappMessage, whatsapp)}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat with us on WhatsApp"

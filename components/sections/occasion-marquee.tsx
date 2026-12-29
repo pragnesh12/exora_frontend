@@ -3,10 +3,9 @@
 import { Pause, Play } from "lucide-react";
 import { useState } from "react";
 import { Spark } from "@/components/brand/spark";
-import { site } from "@/content/site";
 import { cn } from "@/lib/utils";
 
-function Names({ hidden }: { hidden?: boolean }) {
+function Names({ occasions, hidden }: { occasions: string[]; hidden?: boolean }) {
   return (
     <ul
       aria-hidden={hidden}
@@ -15,8 +14,8 @@ function Names({ hidden }: { hidden?: boolean }) {
         hidden && "motion-reduce:hidden",
       )}
     >
-      {site.occasions.map((name) => (
-        <li key={name} className="flex items-center">
+      {occasions.map((name, index) => (
+        <li key={`${name}-${index}`} className="flex items-center">
           <span className="px-6 py-1 font-serif text-3xl leading-snug whitespace-nowrap md:px-10 md:text-5xl md:leading-snug">
             {name}
           </span>
@@ -27,8 +26,10 @@ function Names({ hidden }: { hidden?: boolean }) {
   );
 }
 
-export function OccasionMarquee() {
+export function OccasionMarquee({ occasions }: { occasions: string[] }) {
   const [paused, setPaused] = useState(false);
+
+  if (occasions.length === 0) return null;
 
   return (
     <section
@@ -40,8 +41,8 @@ export function OccasionMarquee() {
     >
       <div className="overflow-hidden mask-x-from-90% mask-x-to-100%">
         <div className="marquee-track flex w-max motion-reduce:w-full">
-          <Names />
-          <Names hidden />
+          <Names occasions={occasions} />
+          <Names occasions={occasions} hidden />
         </div>
       </div>
       <button

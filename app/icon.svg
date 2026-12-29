@@ -1,1 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#111A33"/><g stroke="#C9A45C" stroke-width="4"><circle cx="24" cy="36" r="13"/><circle cx="40" cy="36" r="13"/></g><path d="M32 8q1 8.800 10 10-9 1.200-10 10-1-8.800-10-10 9-1.200 10-10z" fill="#F7F2E8"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
+      <stop offset="0%" stop-color="#1B284D"/>
+      <stop offset="100%" stop-color="#0D1429"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#E5C889"/>
+      <stop offset="50%" stop-color="#C9A45C"/>
+      <stop offset="100%" stop-color="#9E7B33"/>
+    </linearGradient>
+    <!-- Transparent gap along left ring at upper crossing (128, 104.2) -->
+    <mask id="top" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
+      <rect width="256" height="256" fill="#fff"/>
+      <path d="M119.0 97.8 A58 58 0 0 1 135.7 112.3" stroke="#000" stroke-width="32" stroke-linecap="round"/>
+    </mask>
+    <!-- Transparent gap along right ring at lower crossing (128, 191.8) -->
+    <mask id="bot" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
+      <rect width="256" height="256" fill="#fff"/>
+      <path d="M137.0 198.2 A58 58 0 0 1 120.3 183.7" stroke="#000" stroke-width="32" stroke-linecap="round"/>
+    </mask>
+  </defs>
+
+  <!-- Crisp badge visible on both light and dark browser tab bars -->
+  <rect width="256" height="256" rx="52" fill="url(#bg)"/>
+  <rect x="4" y="4" width="248" height="248" rx="48" stroke="#C9A45C" stroke-opacity="0.38" stroke-width="4"/>
+
+  <!-- Bold interlocking rings optically centered inside the square -->
+  <circle cx="90" cy="148" r="58" stroke="url(#gold)" stroke-width="19" mask="url(#bot)"/>
+  <circle cx="166" cy="148" r="58" stroke="#F7F2E8" stroke-width="19" mask="url(#top)"/>
+
+  <!-- Compact, crisp 4-point gold star centered above the upper crossing -->
+  <path d="M128 36 Q131.5 57.5 146 63 Q131.5 68.5 128 90 Q124.5 68.5 110 63 Q124.5 57.5 128 36 Z" fill="url(#gold)"/>
+</svg>

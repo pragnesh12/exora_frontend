@@ -3,7 +3,7 @@
 import { Pause, Play } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import type { ResolvedReel } from "@/lib/assets";
+import type { HeroMedia, ResolvedReel } from "@/lib/site-types";
 import { useReducedMotionPref } from "@/lib/use-media";
 import { cn } from "@/lib/utils";
 
@@ -58,10 +58,10 @@ function PhoneRings({ side }: { side: "front" | "back" }) {
 
 export function HeroPhone({
   reels,
-  logoAnimation,
+  heroMedia,
 }: {
   reels: ResolvedReel[];
-  logoAnimation: string | null;
+  heroMedia: HeroMedia;
 }) {
   const reduced = useReducedMotionPref();
   const [index, setIndex] = useState(0);
@@ -70,13 +70,12 @@ export function HeroPhone({
   const rootRef = useRef<HTMLDivElement>(null);
   const visible = useRef(true);
 
-  // First real reel, then the logo animation, then the illustrated scenes.
-  const reel = reels.find((item) => item.src);
-  const video = reel?.src ?? logoAnimation;
+  const video = heroMedia.videoUrl;
+  const safeIndex = reels.length > 0 ? index % reels.length : 0;
   const stopped = paused || reduced;
 
   useEffect(() => {
-    if (video || stopped) return;
+    if (video || stopped || reels.length <= 1) return;
     const timer = window.setInterval(() => {
       if (visible.current && !document.hidden) {
         setIndex((current) => (current + 1) % reels.length);
@@ -97,9 +96,11 @@ export function HeroPhone({
     });
     observer.observe(root);
     return () => observer.disconnect();
-  }, [stopped]);
+  }, [stopped, video]);
 
-  const title = video ? reel?.title : reels[index].title;
+  const title = video ? heroMedia.title : reels[safeIndex]?.title ?? "";
+  const fallbackScene = heroMedia.scene ?? reels[safeIndex]?.scene ?? "haldi";
+  const showFallbackImage = Boolean(video && !heroMedia.posterUrl && !heroMedia.isLogoAnimation);
 
   return (
     <div ref={rootRef} className={cn("phone-float relative w-[min(56vw,13.5rem)] lg:w-[min(20vw,18rem)]", stopped && "is-paused")}>
@@ -107,9 +108,9 @@ export function HeroPhone({
 
       <div className="relative z-10 aspect-[9/18.6] rounded-[2.6rem] border border-gold/50 bg-[#0b1226] p-2 shadow-[0_40px_90px_-20px_rgb(0_0_0/0.75)]">
         <div className="relative size-full overflow-hidden rounded-[2.1rem] bg-navy-raised">
-          {reel && !reel.poster && (
+          {showFallbackImage && (
             <Image
-              src={`/scenes/${reel.scene}.svg`}
+              src={`/scenes/${fallbackScene}.svg`}
               alt=""
               fill
               unoptimized
@@ -119,15 +120,23 @@ export function HeroPhone({
           )}
           {video ? (
             <video
+              key={video}
               ref={videoRef}
               src={video}
-              poster={reel?.poster ?? undefined}
+              poster={heroMedia.posterUrl ?? undefined}
               muted
               loop
               playsInline
               preload="metadata"
-              aria-label={reel ? `${reel.title} reel, playing without sound` : "Logo animation"}
-              className={cn("relative size-full", reel ? "object-cover" : "object-contain")}
+              aria-label={
+                heroMedia.isLogoAnimation
+                  ? "Logo animation"
+                  : `${title ?? "Featured"} reel, playing without sound`
+              }
+              className={cn(
+                "relative size-full",
+                heroMedia.isLogoAnimation ? "object-contain" : "object-cover",
+              )}
             />
           ) : (
             reels.map((item, itemIndex) => (
@@ -135,17 +144,17 @@ export function HeroPhone({
                 key={item.id}
                 className={cn(
                   "absolute inset-0 transition-opacity duration-1000 ease-luxe",
-                  itemIndex === index ? "opacity-100" : "opacity-0",
+                  itemIndex === safeIndex ? "opacity-100" : "opacity-0",
                 )}
               >
                 <Image
-                  src={`/scenes/${item.scene}.svg`}
+                  src={item.poster ?? `/scenes/${item.scene}.svg`}
                   alt=""
                   fill
                   unoptimized
                   preload={itemIndex === 0}
                   loading={itemIndex === 0 ? undefined : "lazy"}
-                  className={cn("object-cover", itemIndex === index && !reduced && "scene-drift")}
+                  className={cn("object-cover", itemIndex === safeIndex && !reduced && "scene-drift")}
                 />
               </div>
             ))
@@ -153,16 +162,16 @@ export function HeroPhone({
 
           <div className="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-navy via-navy/70 to-transparent" />
           <div className="absolute inset-x-4 top-4">
-            {!video && (
+            {!video && reels.length > 0 && (
               <div className="mb-3 flex gap-1" aria-hidden="true">
                 {reels.map((item, itemIndex) => (
                   <span key={item.id} className="h-0.5 flex-1 overflow-hidden rounded-full bg-ivory/35">
                     <span
-                      key={itemIndex === index ? `on-${index}` : "off"}
+                      key={itemIndex === safeIndex ? `on-${safeIndex}` : "off"}
                       className={cn(
                         "block h-full bg-ivory",
-                        itemIndex > index && "scale-x-0",
-                        itemIndex === index && !reduced && "reel-progress",
+                        itemIndex > safeIndex && "scale-x-0",
+                        itemIndex === safeIndex && !reduced && "reel-progress",
                       )}
                     />
                   </span>

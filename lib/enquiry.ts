@@ -10,24 +10,29 @@ export function today() {
 export type Enquiry = {
   name: string;
   phone: string;
+  email?: string;
   occasion: string;
   date: string;
   city: string;
+  notes?: string;
 };
 
-export function enquiryMessage(enquiry: Enquiry) {
+export function enquiryMessage(enquiry: Enquiry, brandName: string = site.name) {
   const date = new Date(`${enquiry.date}T00:00:00`).toLocaleDateString("en-IN", {
     day: "numeric",
     month: "long",
     year: "numeric",
   });
-  return [
-    `Hi ${site.name}, I would like to book a reel shoot.`,
+  const lines = [
+    `Hi ${brandName}, I would like to book a reel shoot.`,
     "",
     `Name: ${enquiry.name}`,
     `Phone: ${enquiry.phone}`,
-    `Function: ${enquiry.occasion}`,
-    `Date: ${date}`,
-    `City: ${enquiry.city}`,
-  ].join("\n");
+  ];
+  if (enquiry.email?.trim()) lines.push(`Email: ${enquiry.email.trim()}`);
+  lines.push(`Function: ${enquiry.occasion}`);
+  lines.push(`Date: ${date}`);
+  lines.push(`City: ${enquiry.city}`);
+  if (enquiry.notes?.trim()) lines.push(`Notes: ${enquiry.notes.trim()}`);
+  return lines.join("\n");
 }
