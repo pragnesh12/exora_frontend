@@ -4,7 +4,7 @@ A single landing page built with Next.js, TypeScript and Tailwind CSS.
 
 ## Run it
 
-You need Node.js 20.9 or newer.
+You need Node.js 24 or newer (Node.js 26 LTS recommended).
 
 ```bash
 npm install
@@ -101,7 +101,7 @@ scripts/              Launch checklist
 - The marquee, bento grid and shimmer button are hand-built versions of the Magic UI patterns, so there is no extra package.
 - The intro and hero headline are plain CSS, so they start before any JavaScript loads.
 - Lora and Inter are bundled in `app/fonts` and served with `next/font/local`, so builds do not depend on Google Fonts.
-- TypeScript stays on 6 and ESLint on 9 because `eslint-config-next` does not yet support newer TypeScript.
+- TypeScript stays on 6 because `eslint-config-next` requires `<6.1.0`, and ESLint stays on 9 because plugins bundled by `eslint-config-next` (`eslint-plugin-react`, `eslint-plugin-import`, `eslint-plugin-jsx-a11y`) do not yet declare ESLint 10 peer support.
 
 With "reduce motion" switched on, the intro, smooth scroll, dust, sparks and autoplay are all off.
 
