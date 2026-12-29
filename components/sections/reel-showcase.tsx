@@ -1,0 +1,154 @@
+"use client";
+
+import useEmblaCarousel from "embla-carousel-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { m } from "motion/react";
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Heading } from "@/components/motion/heading";
+import { ReelCard } from "@/components/sections/reel-card";
+import { site } from "@/content/site";
+import type { ResolvedReel } from "@/lib/assets";
+import { lockScroll } from "@/lib/scroll-lock";
+
+const ReelViewer = dynamic(() => import("./reel-viewer"), { ssr: false });
+
+const arrow =
+  "grid size-12 place-items-center rounded-full border border-ivory/35 transition-colors duration-300 hover:border-gold hover:text-gold disabled:opacity-35 disabled:hover:border-ivory/35 disabled:hover:text-ivory";
+
+export function ReelShowcase({ reels }: { reels: ResolvedReel[] }) {
+  const [emblaRef, embla] = useEmblaCarousel({
+    align: "center",
+    containScroll: false,
+    startIndex: 1,
+    duration: 34,
+  });
+  const [selected, setSelected] = useState(1);
+  const [inView, setInView] = useState(false);
+  const [viewer, setViewer] = useState<number | null>(null);
+  const [viewerLoaded, setViewerLoaded] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!embla) return;
+    const onSelect = () => setSelected(embla.selectedScrollSnap());
+    embla.on("select", onSelect);
+    embla.on("reInit", onSelect);
+    return () => {
+      embla.off("select", onSelect);
+      embla.off("reInit", onSelect);
+    };
+  }, [embla]);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.35 },
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  const open = useCallback((index: number) => {
+    setViewerLoaded(true);
+    setViewer(index);
+    lockScroll(true);
+  }, []);
+
+  const change = useCallback(
+    (index: number) => {
+      setViewer(index);
+      embla?.scrollTo(index, true);
+    },
+    [embla],
+  );
+
+  const restoreFocus = useCallback(() => {
+    const slide = embla?.slideNodes()[embla.selectedScrollSnap()];
+    slide?.querySelector("button")?.focus({ preventScroll: true });
+  }, [embla]);
+
+  const close = useCallback(() => {
+    setViewer(null);
+    lockScroll(false);
+  }, []);
+
+  return (
+    <section ref={sectionRef} id="reels" aria-labelledby="reels-heading" className="section-y pb-[clamp(2.5rem,4vw,3.5rem)] overflow-hidden">
+      <div className="wrap flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+        <div id="reels-heading">
+          <Heading text={site.reelsSection.heading} className="max-w-[13ch]" />
+        </div>
+        <p className="max-w-[36ch] text-lg text-ivory/80">{site.reelsSection.intro}</p>
+      </div>
+
+      <div
+        ref={emblaRef}
+        role="group"
+        aria-roledescription="carousel"
+        aria-labelledby="reels-heading"
+        className="mt-12 cursor-grab active:cursor-grabbing md:mt-16"
+      >
+        <ul className="flex touch-pan-y">
+          {reels.map((reel, index) => (
+            <li
+              key={reel.id}
+              className="min-w-0 shrink-0 grow-0 basis-[72vw] px-2 sm:basis-[19rem] md:px-4 lg:basis-[23rem]"
+              onFocus={() => embla?.scrollTo(index)}
+            >
+              <ReelCard
+                reel={reel}
+                centred={index === selected}
+                active={inView && viewer === null}
+                onOpen={() => open(index)}
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="wrap mt-10 flex items-center justify-center gap-6">
+        <button
+          type="button"
+          className={arrow}
+          aria-label="Previous reel"
+          disabled={selected === 0}
+          onClick={() => embla?.scrollPrev()}
+        >
+          <ArrowLeft aria-hidden="true" className="size-5" />
+        </button>
+        <div className="flex gap-3" aria-hidden="true">
+          {reels.map((reel, index) => (
+            <span key={reel.id} className="relative size-2.5 rounded-full bg-ivory/30">
+              {index === selected && (
+                <m.span
+                  layoutId="reel-dot"
+                  transition={{ type: "spring", stiffness: 260, damping: 28 }}
+                  className="absolute -inset-1 rounded-full border-2 border-gold"
+                />
+              )}
+            </span>
+          ))}
+        </div>
+        <button
+          type="button"
+          className={arrow}
+          aria-label="Next reel"
+          disabled={selected === reels.length - 1}
+          onClick={() => embla?.scrollNext()}
+        >
+          <ArrowRight aria-hidden="true" className="size-5" />
+        </button>
+        <p className="sr-only" aria-live="polite">
+          {`${reels[selected].title}, reel ${selected + 1} of ${reels.length}`}
+        </p>
+      </div>
+
+      {viewerLoaded && (
+        <ReelViewer reels={reels} index={viewer} onChange={change} onClose={close} onClosed={restoreFocus} />
+      )}
+    </section>
+  );
+}

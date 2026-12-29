@@ -1,0 +1,112 @@
+# Exora Events
+
+A single landing page built with Next.js, TypeScript and Tailwind CSS.
+
+## Run it
+
+You need Node.js 20.9 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. To test the finished version:
+
+```bash
+npm run build
+npm start
+```
+
+### On Android (Termux)
+
+The same commands work. Next.js uses webpack there instead of Turbopack, so the first load is slower. If it still picks the wrong one, run `npx next dev --webpack`.
+
+## Before you launch
+
+```bash
+npm run check:content
+```
+
+This lists every placeholder and brand file that is still missing.
+
+1. **Fill in `content/site.ts`.** All text, packages, services, links and questions are in this one file. Replace everything in `[SQUARE BRACKETS]`.
+   - `whatsapp` needs the country code, for example `+91 98765 43210`. Until it is set, WhatsApp buttons open the contact picker.
+   - `url` is your live address. It is used for search and social sharing.
+   - `price` is free text, so it can also say "Message us for pricing".
+2. **Review the FAQ answers.** Each shows a "Draft answer" tag. Set `needsReview: false` once you approve it.
+3. **Add your files to `/public`,** then restart the dev server or build again:
+
+| File | Where it shows |
+| --- | --- |
+| `logo-transparent-for-dark-bg.png` | Navbar, mobile menu and footer |
+| `logo-transparent-for-light-bg.png` | Not used yet, because the logo only sits on navy. It is ready as `logoForLight` in `lib/assets.ts` |
+| `exora-logo-animation.mp4` | Hero phone, until the first reel is added |
+| `reels/reel-1.mp4` to `reel-6.mp4` | Hero phone (first one available) and the reel row |
+| `reels/reel-1.jpg` to `reel-6.jpg` | Optional still frames, shown before each video plays |
+
+Anything missing falls back to a simple wordmark or an illustrated scene.
+
+Match each reel's `title` and `scene` in `content/site.ts` to the video in that slot.
+
+### Preparing reels
+
+Aim for under 4 MB each. With ffmpeg:
+
+```bash
+ffmpeg -i original.mp4 -vf scale=720:-2 -c:v libx264 -crf 26 -preset slow -c:a aac -b:a 96k -movflags +faststart public/reels/reel-1.mp4
+ffmpeg -i public/reels/reel-1.mp4 -ss 1 -frames:v 1 -q:v 4 public/reels/reel-1.jpg
+```
+
+Use music you have the right to publish on a website.
+
+## Folder structure
+
+```
+app/                  Page, layout, global styles, fonts, icon, social image, sitemap
+components/
+  brand/              Logo, rings, spark, social icons
+  motion/             Smooth scroll, headings, ring transitions, gold dust, cursor sparks
+  sections/           One file per section of the page
+  ui/                 Button, accordion and form fields (shadcn style, on Radix)
+content/site.ts       All text, packages and services
+lib/                  Links, form rules, file checks, animation helpers
+public/scenes/        Illustrated placeholder artwork
+scripts/              Launch checklist
+```
+
+## Changing things later
+
+- **Launch a new service:** change its `status` to `"available"` in `services`.
+- **Add a package or question:** add an entry to the list in `content/site.ts`.
+- **Add a page:** create `app/your-page/page.tsx`.
+- **Colours and type sizes:** the top of `app/globals.css`.
+
+## Libraries
+
+| Library | Used for |
+| --- | --- |
+| Motion | Heading reveals, magnetic buttons, phone tilt, reel viewer, carousel dot |
+| GSAP + ScrollTrigger | Gold lines and ring transitions |
+| Lenis | Smooth scrolling, driven by GSAP's ticker |
+| Embla Carousel | Swipeable reel row |
+| tsParticles | Gold dust in the hero |
+| canvas-confetti | Burst after the enquiry form |
+| Radix UI | Accordion, dialogs |
+| React Hook Form + Zod | Form and validation |
+| lucide-react | Interface icons |
+
+- Motion and GSAP never animate the same element.
+- GSAP, Lenis, tsParticles, confetti, Zod and the reel viewer load only when needed.
+- The marquee, bento grid and shimmer button are hand-built versions of the Magic UI patterns, so there is no extra package.
+- The intro and hero headline are plain CSS, so they start before any JavaScript loads.
+- Lora and Inter are bundled in `app/fonts` and served with `next/font/local`, so builds do not depend on Google Fonts.
+- TypeScript stays on 6 and ESLint on 9 because `eslint-config-next` does not yet support newer TypeScript.
+
+With "reduce motion" switched on, the intro, smooth scroll, dust, sparks and autoplay are all off.
+
+## Deploy on Vercel
+
+1. Push this folder to a GitHub repository.
+2. On vercel.com choose **Add New, Project** and import it. The defaults are correct.
+3. Add your domain, set the same address as `url` in `content/site.ts`, and push again.
