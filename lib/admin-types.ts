@@ -134,6 +134,18 @@ export type FaqRow = {
   updated_at?: string;
 };
 
+export type TestimonialRow = {
+  id: string;
+  quote: string;
+  author: string;
+  occasion: string;
+  city: string;
+  is_active: boolean;
+  sort_order: number;
+  created_at?: string;
+  updated_at?: string;
+};
+
 export type EnquiryStatus = "new" | "contacted" | "booked" | "archived";
 
 export type EnquiryRow = {
@@ -144,6 +156,7 @@ export type EnquiryRow = {
   occasion: string;
   event_date: string;
   city: string;
+  package_interest: string | null;
   notes: string | null;
   status: EnquiryStatus;
   source: string;
@@ -157,6 +170,7 @@ export type AdminInitialData = {
   packages: PackageRow[];
   services: ServiceRow[];
   faqs: FaqRow[];
+  testimonials: TestimonialRow[];
   enquiries: EnquiryRow[];
 };
 

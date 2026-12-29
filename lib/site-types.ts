@@ -40,6 +40,14 @@ export type HeroMedia = {
   isLogoAnimation: boolean;
 };
 
+export type Testimonial = {
+  id: string;
+  quote: string;
+  author: string;
+  occasion: string;
+  city: string;
+};
+
 export type SiteData = {
   name: string;
   url: string;
@@ -100,6 +108,7 @@ export type SiteData = {
     comingSoonLabel: string;
   };
   services: Service[];
+  testimonials: Testimonial[];
   faqSection: {
     heading: string;
     intro: string;

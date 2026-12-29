@@ -234,6 +234,7 @@ create table if not exists public.enquiries (
   occasion text not null,
   event_date date not null,
   city text not null,
+  package_interest text,
   notes text,
   status text not null default 'new'
     check (status in ('new', 'contacted', 'booked', 'archived')),
@@ -393,6 +394,53 @@ create policy "Admin can update faqs"
   on public.faqs for update to authenticated using (public.is_admin()) with check (public.is_admin());
 create policy "Admin can delete faqs"
   on public.faqs for delete to authenticated using (public.is_admin());
+
+-- -----------------------------------------------------------------------------
+-- 10. Testimonials (couple reviews — editable from /role/admin)
+-- -----------------------------------------------------------------------------
+create table if not exists public.testimonials (
+  id text primary key,
+  quote text not null,
+  author text not null,
+  occasion text not null default '',
+  city text not null default '',
+  is_active boolean not null default true,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_testimonials_active_order on public.testimonials (is_active, sort_order);
+
+drop trigger if exists trg_testimonials_updated_at on public.testimonials;
+create trigger trg_testimonials_updated_at
+  before update on public.testimonials
+  for each row execute function public.set_updated_at();
+
+alter table public.testimonials enable row level security;
+
+grant select on table public.testimonials to anon, authenticated;
+grant insert, update, delete on table public.testimonials to authenticated;
+
+drop policy if exists "Public can read active testimonials" on public.testimonials;
+create policy "Public can read active testimonials"
+  on public.testimonials for select to anon, authenticated
+  using (is_active = true or public.is_admin());
+
+drop policy if exists "Admin can insert testimonials" on public.testimonials;
+create policy "Admin can insert testimonials"
+  on public.testimonials for insert to authenticated
+  with check (public.is_admin());
+
+drop policy if exists "Admin can update testimonials" on public.testimonials;
+create policy "Admin can update testimonials"
+  on public.testimonials for update to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "Admin can delete testimonials" on public.testimonials;
+create policy "Admin can delete testimonials"
+  on public.testimonials for delete to authenticated
+  using (public.is_admin());
 
 drop policy if exists "Admin can read enquiries" on public.enquiries;
 create policy "Admin can read enquiries"

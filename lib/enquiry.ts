@@ -14,6 +14,7 @@ export type Enquiry = {
   occasion: string;
   date: string;
   city: string;
+  packageInterest?: string;
   notes?: string;
 };
 
@@ -30,6 +31,7 @@ export function enquiryMessage(enquiry: Enquiry, brandName: string = site.name) 
     `Phone: ${enquiry.phone}`,
   ];
   if (enquiry.email?.trim()) lines.push(`Email: ${enquiry.email.trim()}`);
+  if (enquiry.packageInterest?.trim()) lines.push(`Package: ${enquiry.packageInterest.trim()}`);
   lines.push(`Function: ${enquiry.occasion}`);
   lines.push(`Date: ${date}`);
   lines.push(`City: ${enquiry.city}`);

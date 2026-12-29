@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     });
   }
 
-  const { name, phone, email, occasion, date, city, notes } = parsed.data;
+  const { name, phone, email, occasion, date, city, packageInterest, notes } = parsed.data;
   const { error } = await supabase.from("enquiries").insert({
     name,
     phone,
@@ -43,6 +43,7 @@ export async function POST(request: Request) {
     occasion,
     event_date: date,
     city,
+    package_interest: packageInterest?.trim() || null,
     notes: notes?.trim() || null,
     status: "new",
     source: "website",

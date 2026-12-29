@@ -57,7 +57,13 @@ export function Vision({
             {services.map((service) => {
               const available = service.status === "available";
               return (
-                <li key={service.name} className="relative pl-14 lg:pt-16 lg:pl-0">
+                <li
+                  key={service.name}
+                  className={cn(
+                    "relative pl-14 transition-opacity lg:pt-16 lg:pl-0",
+                    !available && "opacity-70 hover:opacity-100",
+                  )}
+                >
                   <span
                     aria-hidden="true"
                     className={cn(

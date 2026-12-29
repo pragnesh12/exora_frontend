@@ -1,3 +1,5 @@
+"use client";
+
 import { RingChain } from "@/components/brand/rings";
 import { WhatsAppIcon } from "@/components/brand/social-icons";
 import { Spark } from "@/components/brand/spark";
@@ -7,7 +9,11 @@ import type { Package } from "@/content/site";
 import { whatsappLink } from "@/lib/links";
 import type { SiteData } from "@/lib/site-types";
 
-/** Packages styled as invitation cards. One, two or three rings show the scale. */
+/**
+ * Packages styled as invitation cards. One, two or three rings show the scale.
+ * Selecting a package scrolls to #book and pre-fills the enquiry form so every
+ * lead is captured in Supabase before opening WhatsApp.
+ */
 export function Packages({
   section,
   packages,
@@ -17,6 +23,12 @@ export function Packages({
   packages: Package[];
   whatsapp: string;
 }) {
+  function selectPackage(pkgName: string) {
+    window.dispatchEvent(
+      new CustomEvent("exora:select-package", { detail: { name: pkgName } }),
+    );
+  }
+
   return (
     <section id="packages" className="section-y pt-[clamp(3rem,6vw,5rem)]">
       <div className="wrap">
@@ -38,6 +50,11 @@ export function Packages({
                 }`}
               >
                 <span aria-hidden="true" className="arch pointer-events-none absolute inset-2.5 border border-gold-deep/45" />
+                {featured && (
+                  <span className="absolute top-8 left-1/2 -translate-x-1/2 rounded-full bg-gold px-3.5 py-1 text-[11px] font-semibold tracking-[0.14em] text-navy uppercase whitespace-nowrap">
+                    Most popular
+                  </span>
+                )}
                 <RingChain count={Math.min(index + 1, 3)} className="mx-auto h-11 text-gold-deep" />
                 <h3 className="mt-6 text-3xl">{item.name}</h3>
                 <p className="mx-auto mt-2 max-w-[26ch] text-navy/85">{item.summary}</p>
@@ -51,8 +68,7 @@ export function Packages({
                   ))}
                 </ul>
                 <Button asChild variant="navy" className="relative mt-auto w-full px-4">
-                  <a href={whatsappLink(item.message, whatsapp)} target="_blank" rel="noopener noreferrer">
-                    <WhatsAppIcon />
+                  <a href="#book" onClick={() => selectPackage(item.name)}>
                     {item.cta}
                   </a>
                 </Button>
@@ -60,6 +76,23 @@ export function Packages({
             );
           })}
         </ul>
+
+        <p className="mx-auto mt-10 max-w-[48ch] text-center text-sm text-ivory/75">
+          Need a custom multi-day quote?{" "}
+          <a
+            href={whatsappLink(
+              "Hi Exora Events, I would like a custom quote for my wedding functions.",
+              whatsapp,
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 font-medium text-gold underline decoration-gold/50 underline-offset-4 transition-colors hover:text-[#e2c280]"
+          >
+            <WhatsAppIcon className="size-3.5" />
+            Tell us on WhatsApp
+          </a>
+          .
+        </p>
       </div>
     </section>
   );

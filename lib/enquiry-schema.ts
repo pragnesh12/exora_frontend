@@ -26,6 +26,7 @@ export const enquirySchema = z.object({
     .min(1, "Choose a date. A tentative one is fine.")
     .refine((value) => value >= today(), "Choose today or a later date."),
   city: z.string().trim().min(2, "Enter the city.").max(80, "Use a shorter city name."),
+  packageInterest: z.string().trim().max(80).optional().or(z.literal("")),
   notes: z.string().trim().max(500, "Keep notes under 500 characters.").optional().or(z.literal("")),
 }) satisfies z.ZodType<Enquiry>;
 

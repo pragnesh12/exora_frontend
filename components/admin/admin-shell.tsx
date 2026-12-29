@@ -11,6 +11,7 @@ import {
   Menu,
   MessageCircleQuestion,
   Package,
+  Quote,
   RefreshCw,
   Share2,
   Sparkles,
@@ -31,6 +32,7 @@ import { PackagesTab } from "@/components/admin/tabs/packages-tab";
 import { ReelsVideosTab } from "@/components/admin/tabs/reels-videos-tab";
 import { ServicesTab } from "@/components/admin/tabs/services-tab";
 import { SocialNavTab } from "@/components/admin/tabs/social-nav-tab";
+import { TestimonialsTab } from "@/components/admin/tabs/testimonials-tab";
 import { BrandMark } from "@/components/brand/rings";
 import type {
   AdminInitialData,
@@ -40,6 +42,7 @@ import type {
   ReelRow,
   ServiceRow,
   SiteSettingsRow,
+  TestimonialRow,
 } from "@/lib/admin-types";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -57,6 +60,7 @@ const NAV_ITEMS: NavEntry[] = [
   { id: "social", label: "Social & Nav", icon: Share2 },
   { id: "copy", label: "Page Copy", icon: Type },
   { id: "packages", label: "Packages", icon: Package },
+  { id: "testimonials", label: "Reviews", icon: Quote },
   { id: "services", label: "Services", icon: Sparkles },
   { id: "faqs", label: "FAQs", icon: MessageCircleQuestion },
   { id: "enquiries", label: "Enquiries", icon: Inbox },
@@ -82,6 +86,7 @@ export function AdminShell({
   const [packages, setPackages] = useState(initialData.packages);
   const [services, setServices] = useState(initialData.services);
   const [faqs, setFaqs] = useState(initialData.faqs);
+  const [testimonials, setTestimonials] = useState(initialData.testimonials);
   const [enquiries, setEnquiries] = useState(initialData.enquiries);
 
   const [saving, setSaving] = useState(false);
@@ -260,6 +265,39 @@ export function AdminShell({
     setFaqs((prev) => prev.filter((i) => i.id !== id));
     await triggerRevalidate();
     notify("success", "FAQ deleted.");
+  }
+
+  async function saveTestimonial(row: TestimonialRow, isNew: boolean) {
+    const supabase = createBrowserSupabaseClient();
+    if (!supabase) return;
+    const payload = {
+      id: row.id,
+      quote: row.quote.trim(),
+      author: row.author.trim(),
+      occasion: row.occasion.trim(),
+      city: row.city.trim(),
+      is_active: row.is_active,
+      sort_order: row.sort_order,
+    };
+    const { error } = isNew
+      ? await supabase.from("testimonials").insert(payload)
+      : await supabase.from("testimonials").upsert(payload);
+    if (error) return notify("error", error.message);
+    setTestimonials((prev) =>
+      [...prev.filter((i) => i.id !== row.id), payload].sort((a, b) => a.sort_order - b.sort_order),
+    );
+    await triggerRevalidate();
+    notify("success", `Saved review from "${payload.author}".`);
+  }
+
+  async function deleteTestimonial(id: string) {
+    const supabase = createBrowserSupabaseClient();
+    if (!supabase) return;
+    const { error } = await supabase.from("testimonials").delete().eq("id", id);
+    if (error) return notify("error", error.message);
+    setTestimonials((prev) => prev.filter((i) => i.id !== id));
+    await triggerRevalidate();
+    notify("success", "Review deleted.");
   }
 
   async function updateEnquiryStatus(id: string, status: EnquiryStatus) {
@@ -478,6 +516,13 @@ export function AdminShell({
               packages={packages}
               onSavePackage={savePackage}
               onDeletePackage={deletePackage}
+            />
+          )}
+          {tab === "testimonials" && (
+            <TestimonialsTab
+              testimonials={testimonials}
+              onSaveTestimonial={saveTestimonial}
+              onDeleteTestimonial={deleteTestimonial}
             />
           )}
           {tab === "services" && (

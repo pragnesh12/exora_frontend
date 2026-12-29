@@ -4,8 +4,8 @@ import { useEffect, useRef } from "react";
 import { SPARK_PATH } from "@/components/brand/spark";
 import { useFinePointer, useReducedMotionPref } from "@/lib/use-media";
 
-const POOL = 14;
-const SPACING = 34;
+const POOL = 9;
+const SPACING = 48;
 
 /** Small gold sparks that fall away behind the mouse. Never shown on touch. */
 export function CursorTrail() {
@@ -37,7 +37,7 @@ export function CursorTrail() {
       spark.getAnimations().forEach((animation) => animation.cancel());
       spark.animate(
         [
-          { opacity: 0.9, transform: `translate(${x}px, ${y}px) scale(${size})` },
+          { opacity: 0.6, transform: `translate(${x}px, ${y}px) scale(${size})` },
           {
             opacity: 0,
             transform: `translate(${x + drift}px, ${y + 34}px) rotate(70deg) scale(0)`,

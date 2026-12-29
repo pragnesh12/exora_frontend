@@ -11,6 +11,7 @@ import type {
   ResolvedReel,
   SiteData,
   SocialLink,
+  Testimonial,
 } from "@/lib/site-types";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -260,6 +261,7 @@ function buildFallbackSiteData(): SiteData {
     packages: site.packages.map((pkg) => ({ ...pkg, inclusions: [...pkg.inclusions] })),
     vision: { ...site.vision },
     services: site.services.map((service) => ({ ...service })),
+    testimonials: [],
     faqSection: { ...site.faqSection },
     faqs: site.faqs.map((faq) => ({ ...faq })),
     form: { ...site.form },
@@ -279,12 +281,13 @@ export const getSiteData = cache(async (): Promise<SiteData> => {
   if (!supabase) return fallback;
 
   try {
-    const [settingsRes, reelsRes, packagesRes, servicesRes, faqsRes] = await Promise.all([
+    const [settingsRes, reelsRes, packagesRes, servicesRes, faqsRes, testimonialsRes] = await Promise.all([
       supabase.from("site_settings").select("*").eq("id", 1).maybeSingle(),
       supabase.from("reels").select("*").eq("is_active", true).order("sort_order", { ascending: true }),
       supabase.from("packages").select("*").eq("is_active", true).order("sort_order", { ascending: true }),
       supabase.from("services").select("*").eq("is_active", true).order("sort_order", { ascending: true }),
       supabase.from("faqs").select("*").eq("is_active", true).order("sort_order", { ascending: true }),
+      supabase.from("testimonials").select("*").eq("is_active", true).order("sort_order", { ascending: true }),
     ]);
 
     const s = settingsRes.data as Record<string, unknown> | null;
@@ -333,6 +336,19 @@ export const getSiteData = cache(async (): Promise<SiteData> => {
             needsReview: Boolean(row.needs_review),
           })).filter((faq) => faq.question.length > 0)
         : fallback.faqs;
+
+    const testimonials: Testimonial[] =
+      !testimonialsRes.error && Array.isArray(testimonialsRes.data)
+        ? testimonialsRes.data
+            .map((row) => ({
+              id: String(row.id),
+              quote: stringValue(row.quote, ""),
+              author: stringValue(row.author, ""),
+              occasion: stringValue(row.occasion, ""),
+              city: stringValue(row.city, ""),
+            }))
+            .filter((item) => item.quote.length > 0 && item.author.length > 0)
+        : [];
 
     const logoAnimationUrl =
       resolveMediaUrl(typeof s?.logo_animation_url === "string" ? s.logo_animation_url : null) ??
@@ -456,6 +472,7 @@ export const getSiteData = cache(async (): Promise<SiteData> => {
         comingSoonLabel: nonEmpty(s?.vision_coming_soon_label, fallback.vision.comingSoonLabel),
       },
       services,
+      testimonials,
       faqSection: {
         heading: nonEmpty(s?.faq_heading, fallback.faqSection.heading),
         intro: nonEmpty(s?.faq_intro, fallback.faqSection.intro),

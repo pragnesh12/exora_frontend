@@ -12,6 +12,7 @@ export type AdminTabId =
   | "copy"
   | "packages"
   | "services"
+  | "testimonials"
   | "faqs"
   | "enquiries";
 

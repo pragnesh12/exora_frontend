@@ -1,7 +1,8 @@
 "use client";
 
+import { ChevronDown, X } from "lucide-react";
 import { m } from "motion/react";
-import { useState, type BaseSyntheticEvent } from "react";
+import { useEffect, useState, type BaseSyntheticEvent } from "react";
 import { useForm, type Resolver } from "react-hook-form";
 import { BrandMark } from "@/components/brand/rings";
 import { WhatsAppIcon } from "@/components/brand/social-icons";
@@ -11,7 +12,7 @@ import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { enquiryMessage, today, type Enquiry } from "@/lib/enquiry";
 import { whatsappLink } from "@/lib/links";
 import type { SiteData } from "@/lib/site-types";
-import { isPlaceholder } from "@/lib/utils";
+import { cn, isPlaceholder } from "@/lib/utils";
 
 const loadSchema = () => import("@/lib/enquiry-schema");
 const resolver: Resolver<Enquiry> = async (...args) =>
@@ -51,9 +52,13 @@ export function EnquiryForm({
 }) {
   const [link, setLink] = useState<string | null>(null);
   const [savedToDb, setSavedToDb] = useState<boolean | null>(null);
+  const [showOptional, setShowOptional] = useState(false);
+
   const {
     register,
     handleSubmit,
+    setValue,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<Enquiry>({
     resolver,
@@ -63,10 +68,31 @@ export function EnquiryForm({
       email: "",
       occasion: "",
       date: "",
-      city: isPlaceholder(defaultCity) ? "" : defaultCity,
+      city: isPlaceholder(defaultCity) ? "" : defaultCity.trim(),
+      packageInterest: "",
       notes: "",
     },
   });
+
+  const selectedPackage = watch("packageInterest");
+
+  // Listen for package card clicks so every booking lead flows through Supabase.
+  useEffect(() => {
+    function onSelectPackage(event: Event) {
+      const name = (event as CustomEvent<{ name?: string }>).detail?.name;
+      if (name) {
+        setValue("packageInterest", name, { shouldDirty: true });
+        setLink(null);
+      }
+    }
+    window.addEventListener("exora:select-package", onSelectPackage);
+    return () => window.removeEventListener("exora:select-package", onSelectPackage);
+  }, [setValue]);
+
+  // Auto-open optional fields if a validation error exists inside them.
+  useEffect(() => {
+    if (errors.email || errors.notes) setShowOptional(true);
+  }, [errors.email, errors.notes]);
 
   function field(name: keyof Enquiry) {
     return {
@@ -100,8 +126,6 @@ export function EnquiryForm({
       y: box ? Math.min(0.9, (box.top + box.height / 2) / window.innerHeight) : 0.6,
     }).catch(() => {});
 
-    // A short beat so the burst is seen. If the browser blocks the new tab,
-    // the panel below still offers the same link as a button.
     window.setTimeout(() => {
       const opened = window.open(url, "_blank");
       if (opened) opened.opener = null;
@@ -110,7 +134,7 @@ export function EnquiryForm({
 
   return (
     <div
-      className="grid min-h-[28rem] items-center rounded-3xl border border-gold/40 bg-navy-raised/70 p-6 shadow-[0_32px_90px_-36px_rgb(0_0_0/0.75)] backdrop-blur-sm sm:p-9"
+      className="grid min-h-[26rem] items-center rounded-3xl border border-gold/40 bg-navy-raised/70 p-6 shadow-[0_32px_90px_-36px_rgb(0_0_0/0.75)] backdrop-blur-sm sm:p-9"
       onFocus={() => {
         void loadSchema();
         void loadConfetti();
@@ -152,14 +176,28 @@ export function EnquiryForm({
         </m.div>
       ) : (
         <form noValidate onSubmit={handleSubmit(onSubmit)} className="grid gap-5 sm:grid-cols-2">
+          {selectedPackage && (
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-gold/45 bg-gold/12 px-4 py-2.5 text-sm sm:col-span-2">
+              <span>
+                <span className="text-ivory/70">Package: </span>
+                <span className="font-medium text-gold">{selectedPackage}</span>
+              </span>
+              <button
+                type="button"
+                aria-label="Remove selected package"
+                onClick={() => setValue("packageInterest", "")}
+                className="grid size-7 place-items-center rounded-full text-ivory/70 transition-colors hover:bg-ivory/10 hover:text-ivory"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+          )}
+
           <Field id="name" label="Your name" error={errors.name?.message}>
             <Input autoComplete="name" {...field("name")} />
           </Field>
           <Field id="phone" label="Phone number" error={errors.phone?.message}>
             <Input type="tel" inputMode="tel" autoComplete="tel" {...field("phone")} />
-          </Field>
-          <Field id="email" label="Email (optional)" error={errors.email?.message} className="sm:col-span-2">
-            <Input type="email" inputMode="email" autoComplete="email" {...field("email")} />
           </Field>
           <Field id="occasion" label="Function" error={errors.occasion?.message}>
             <Select {...field("occasion")}>
@@ -180,14 +218,51 @@ export function EnquiryForm({
               }}
               {...field("date")}
             />
+            <p className="mt-1.5 text-xs text-ivory/55">Tentative date is fine.</p>
           </Field>
           <Field id="city" label="City" error={errors.city?.message} className="sm:col-span-2">
             <Input autoComplete="address-level2" {...field("city")} />
           </Field>
-          <Field id="notes" label="Anything else to know? (optional)" error={errors.notes?.message} className="sm:col-span-2">
-            <Textarea rows={3} placeholder="Venue, song ideas, or number of events..." {...field("notes")} />
-          </Field>
-          <Magnetic className="mt-2 sm:col-span-2">
+
+          <div className="sm:col-span-2">
+            <button
+              type="button"
+              aria-expanded={showOptional}
+              onClick={() => setShowOptional((prev) => !prev)}
+              className="inline-flex items-center gap-2 text-sm text-gold/90 transition-colors hover:text-gold"
+            >
+              <ChevronDown
+                aria-hidden="true"
+                className={cn(
+                  "size-4 transition-transform duration-300",
+                  showOptional && "rotate-180",
+                )}
+              />
+              {showOptional ? "Hide optional details" : "Add email or notes (optional)"}
+            </button>
+          </div>
+
+          {showOptional && (
+            <>
+              <Field id="email" label="Email (optional)" error={errors.email?.message} className="sm:col-span-2">
+                <Input type="email" inputMode="email" autoComplete="email" {...field("email")} />
+              </Field>
+              <Field
+                id="notes"
+                label="Anything else to know? (optional)"
+                error={errors.notes?.message}
+                className="sm:col-span-2"
+              >
+                <Textarea
+                  rows={3}
+                  placeholder="Venue, song ideas, or number of events..."
+                  {...field("notes")}
+                />
+              </Field>
+            </>
+          )}
+
+          <Magnetic className="mt-1 sm:col-span-2">
             <Button type="submit" disabled={isSubmitting} className="w-full min-h-14">
               <WhatsAppIcon />
               {isSubmitting ? "Saving enquiry..." : form.submit}

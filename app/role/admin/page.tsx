@@ -8,6 +8,7 @@ import type {
   ReelRow,
   ServiceRow,
   SiteSettingsRow,
+  TestimonialRow,
 } from "@/lib/admin-types";
 import { createAuthServerClient, isAdminClaims } from "@/lib/supabase/auth-server";
 
@@ -41,13 +42,14 @@ export default async function AdminPage() {
     );
   }
 
-  const [settingsRes, reelsRes, packagesRes, servicesRes, faqsRes, enquiriesRes] =
+  const [settingsRes, reelsRes, packagesRes, servicesRes, faqsRes, testimonialsRes, enquiriesRes] =
     await Promise.all([
       supabase.from("site_settings").select("*").eq("id", 1).maybeSingle(),
       supabase.from("reels").select("*").order("sort_order", { ascending: true }),
       supabase.from("packages").select("*").order("sort_order", { ascending: true }),
       supabase.from("services").select("*").order("sort_order", { ascending: true }),
       supabase.from("faqs").select("*").order("sort_order", { ascending: true }),
+      supabase.from("testimonials").select("*").order("sort_order", { ascending: true }),
       supabase.from("enquiries").select("*").order("created_at", { ascending: false }),
     ]);
 
@@ -120,6 +122,7 @@ export default async function AdminPage() {
     packages: (packagesRes.data ?? []) as PackageRow[],
     services: (servicesRes.data ?? []) as ServiceRow[],
     faqs: (faqsRes.data ?? []) as FaqRow[],
+    testimonials: (testimonialsRes.data ?? []) as TestimonialRow[],
     enquiries: (enquiriesRes.data ?? []) as EnquiryRow[],
   };
 

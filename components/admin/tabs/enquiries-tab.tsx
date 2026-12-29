@@ -151,6 +151,11 @@ export function EnquiriesTab({
                     <p className="text-sm text-ivory/75">
                       <span className="text-gold">{item.occasion}</span> · {item.event_date} ·{" "}
                       {item.city}
+                      {item.package_interest && (
+                        <>
+                          {" "}· <span className="text-ivory">{item.package_interest}</span>
+                        </>
+                      )}
                     </p>
                     <p className="text-xs text-ivory/50">
                       Submitted{" "}

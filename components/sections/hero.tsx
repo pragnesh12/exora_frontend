@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { whatsappLink } from "@/lib/links";
 import type { HeroMedia, ResolvedReel, SiteData } from "@/lib/site-types";
 import { useReducedMotionPref } from "@/lib/use-media";
-import { cn } from "@/lib/utils";
+import { cn, isPlaceholder } from "@/lib/utils";
 
 const spring = { stiffness: 60, damping: 18 };
 
@@ -19,15 +19,18 @@ export function Hero({
   hero,
   reels,
   heroMedia,
+  city,
   whatsapp,
   whatsappMessage,
 }: {
   hero: SiteData["hero"];
   reels: ResolvedReel[];
   heroMedia: HeroMedia;
+  city: string;
   whatsapp: string;
   whatsappMessage: string;
 }) {
+  const showCity = Boolean(city?.trim() && !isPlaceholder(city));
   const reduced = useReducedMotionPref();
   const rotateX = useSpring(useMotionValue(0), spring);
   const rotateY = useSpring(useMotionValue(0), spring);
@@ -57,7 +60,7 @@ export function Hero({
         <div>
           <p className="mb-6 inline-flex items-center gap-3 text-xs font-medium tracking-[0.22em] text-gold uppercase">
             <span aria-hidden="true" className="h-px w-8 bg-gold/70" />
-            Wedding &amp; Event Reels
+            {showCity ? `Wedding & Event Reels · ${city.trim()}` : "Wedding & Event Reels"}
           </p>
           <h1 id="hero-heading" className="text-display">
             {hero.headline.map((line, lineIndex) => (

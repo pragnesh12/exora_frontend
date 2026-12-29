@@ -13,6 +13,7 @@ import { Navbar } from "@/components/sections/navbar";
 import { OccasionMarquee } from "@/components/sections/occasion-marquee";
 import { Packages } from "@/components/sections/packages";
 import { ReelShowcase } from "@/components/sections/reel-showcase";
+import { Testimonials } from "@/components/sections/testimonials";
 import { Vision } from "@/components/sections/vision";
 import { WhatsAppFloat } from "@/components/sections/whatsapp-float";
 import { WhyExora } from "@/components/sections/why-exora";
@@ -84,6 +85,7 @@ export default async function Page() {
           hero={data.hero}
           reels={data.reels}
           heroMedia={data.heroMedia}
+          city={data.city}
           whatsapp={data.whatsapp}
           whatsappMessage={data.whatsappMessage}
         />
@@ -91,6 +93,12 @@ export default async function Page() {
         <Suspense>
           <OccasionMarquee occasions={data.occasions} />
           <ReelShowcase reels={data.reels} section={data.reelsSection} />
+          <Testimonials
+            testimonials={data.testimonials}
+            deliveryTime={data.deliveryTime}
+            city={data.city}
+            instagram={data.instagram}
+          />
         </Suspense>
         <Suspense>
           <RingTransition to="ivory" />

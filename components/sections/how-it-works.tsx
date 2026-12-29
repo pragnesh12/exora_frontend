@@ -103,7 +103,7 @@ export function HowItWorks({
                 <li
                   key={`${step.id}-${index}`}
                   data-step={index}
-                  className="flex items-center gap-5 lg:min-h-[46vh]"
+                  className="flex items-center gap-5 lg:min-h-[32vh]"
                 >
                   <div className="flex-1">
                     <h3
