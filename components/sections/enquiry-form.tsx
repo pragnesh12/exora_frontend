@@ -53,12 +53,12 @@ export function EnquiryForm({
   const [link, setLink] = useState<string | null>(null);
   const [savedToDb, setSavedToDb] = useState<boolean | null>(null);
   const [showOptional, setShowOptional] = useState(false);
+  const [selectedPackage, setSelectedPackage] = useState("");
 
   const {
     register,
     handleSubmit,
     setValue,
-    watch,
     formState: { errors, isSubmitting },
   } = useForm<Enquiry>({
     resolver,
@@ -74,13 +74,12 @@ export function EnquiryForm({
     },
   });
 
-  const selectedPackage = watch("packageInterest");
-
   // Listen for package card clicks so every booking lead flows through Supabase.
   useEffect(() => {
     function onSelectPackage(event: Event) {
       const name = (event as CustomEvent<{ name?: string }>).detail?.name;
       if (name) {
+        setSelectedPackage(name);
         setValue("packageInterest", name, { shouldDirty: true });
         setLink(null);
       }
@@ -89,10 +88,7 @@ export function EnquiryForm({
     return () => window.removeEventListener("exora:select-package", onSelectPackage);
   }, [setValue]);
 
-  // Auto-open optional fields if a validation error exists inside them.
-  useEffect(() => {
-    if (errors.email || errors.notes) setShowOptional(true);
-  }, [errors.email, errors.notes]);
+  const optionalOpen = showOptional || Boolean(errors.email || errors.notes);
 
   function field(name: keyof Enquiry) {
     return {
@@ -185,7 +181,10 @@ export function EnquiryForm({
               <button
                 type="button"
                 aria-label="Remove selected package"
-                onClick={() => setValue("packageInterest", "")}
+                onClick={() => {
+                  setSelectedPackage("");
+                  setValue("packageInterest", "");
+                }}
                 className="grid size-7 place-items-center rounded-full text-ivory/70 transition-colors hover:bg-ivory/10 hover:text-ivory"
               >
                 <X className="size-4" />
@@ -227,7 +226,7 @@ export function EnquiryForm({
           <div className="sm:col-span-2">
             <button
               type="button"
-              aria-expanded={showOptional}
+              aria-expanded={optionalOpen}
               onClick={() => setShowOptional((prev) => !prev)}
               className="inline-flex items-center gap-2 text-sm text-gold/90 transition-colors hover:text-gold"
             >
@@ -235,14 +234,14 @@ export function EnquiryForm({
                 aria-hidden="true"
                 className={cn(
                   "size-4 transition-transform duration-300",
-                  showOptional && "rotate-180",
+                  optionalOpen && "rotate-180",
                 )}
               />
-              {showOptional ? "Hide optional details" : "Add email or notes (optional)"}
+              {optionalOpen ? "Hide optional details" : "Add email or notes (optional)"}
             </button>
           </div>
 
-          {showOptional && (
+          {optionalOpen && (
             <>
               <Field id="email" label="Email (optional)" error={errors.email?.message} className="sm:col-span-2">
                 <Input type="email" inputMode="email" autoComplete="email" {...field("email")} />

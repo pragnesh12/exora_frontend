@@ -4,8 +4,9 @@ import { useEffect, useRef } from "react";
 
 /**
  * Intro splash drawing the exact Exora Events brand emblem (two interlocking
- * rings: gold left + ivory right, with the 4-point gold star centered above).
- * Animation is CSS-only (see globals.css); this only handles skipping.
+ * rings: gold left + ivory right, with the compact 4-point gold star centered
+ * above). Each mask wraps an unrotated <g> so ring draw rotations never rotate
+ * the crossing cutouts.
  */
 export function Intro() {
   const ref = useRef<HTMLDivElement>(null);
@@ -23,6 +24,7 @@ export function Intro() {
     <div ref={ref} className="intro">
       <svg viewBox="40 42 180 166" className="intro-rings" fill="none" aria-hidden="true">
         <defs>
+          {/* Unrotated mask: cut gap along left ring at upper crossing (130, 105.5) */}
           <mask id="intro-mask-top" maskUnits="userSpaceOnUse" x="40" y="42" width="180" height="166">
             <rect x="40" y="42" width="180" height="166" fill="#fff" />
             <path
@@ -32,6 +34,7 @@ export function Intro() {
               strokeLinecap="round"
             />
           </mask>
+          {/* Unrotated mask: cut gap along right ring at lower crossing (130, 190.5) */}
           <mask id="intro-mask-bot" maskUnits="userSpaceOnUse" x="40" y="42" width="180" height="166">
             <rect x="40" y="42" width="180" height="166" fill="#fff" />
             <path
@@ -43,44 +46,37 @@ export function Intro() {
           </mask>
         </defs>
 
-        {/* Left ring (gold) */}
-        <circle
-          className="intro-ring"
-          pathLength="1"
-          cx="100"
-          cy="148"
-          r="52"
-          stroke="var(--color-gold)"
-          strokeWidth="12"
-          strokeLinecap="round"
-          transform="rotate(-150 100 148)"
-          mask="url(#intro-mask-bot)"
-        />
-        {/* Right ring (ivory) */}
-        <circle
-          className="intro-ring intro-ring-b"
-          pathLength="1"
-          cx="160"
-          cy="148"
-          r="52"
-          stroke="var(--color-ivory)"
-          strokeWidth="12"
-          strokeLinecap="round"
-          transform="rotate(30 160 148)"
-          mask="url(#intro-mask-top)"
-        />
-
-        {/* Interlock highlight at upper crossing */}
-        <g className="intro-lock">
-          <path
-            d="M122 100.9 A52 52 0 0 1 139.8 114.6"
+        {/* Left ring (gold) — mask applied on unrotated parent <g> */}
+        <g mask="url(#intro-mask-bot)">
+          <circle
+            className="intro-ring"
+            pathLength="1"
+            cx="100"
+            cy="148"
+            r="52"
             stroke="var(--color-gold)"
             strokeWidth="12"
             strokeLinecap="round"
+            transform="rotate(-150 100 148)"
           />
         </g>
 
-        {/* 4-point gold star centered above the upper crossing */}
+        {/* Right ring (ivory) — mask applied on unrotated parent <g> */}
+        <g mask="url(#intro-mask-top)">
+          <circle
+            className="intro-ring intro-ring-b"
+            pathLength="1"
+            cx="160"
+            cy="148"
+            r="52"
+            stroke="var(--color-ivory)"
+            strokeWidth="12"
+            strokeLinecap="round"
+            transform="rotate(30 160 148)"
+          />
+        </g>
+
+        {/* Compact 4-point gold star centered above the upper crossing */}
         <g transform="translate(130 70)">
           {Array.from({ length: 8 }, (_, index) => (
             <path
